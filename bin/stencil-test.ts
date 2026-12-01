@@ -1,9 +1,65 @@
 #!/usr/bin/env node
 
 import { spawn, type ChildProcess } from 'child_process';
-import { existsSync, unlinkSync, writeFileSync } from 'fs';
-import { extname, join } from 'path';
+import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'fs';
+import { dirname, extname, join, resolve } from 'path';
 import { createJiti } from 'jiti';
+
+/**
+ * Locates a CLI entry point by walking up `node_modules` from `fromDir`, mirroring
+ * how `npx` / `.bin` lookup resolves the nearest install. Within one directory level,
+ * packages are tried in the given order.
+ *
+ * We spawn the resolved file with `process.execPath` instead of going through
+ * `npx` + `shell: true`, because on Windows that path runs pnpm's `.cmd` shims, whose
+ * `%~dp0` can resolve to the current directory (a cmd.exe quirk), producing paths like
+ * `<project>\..\@stencil\core\bin\stencil`.
+ *
+ * Package `package.json` files are read directly from disk rather than via `require.resolve`,
+ * since packages such as `@stencil/core` don't expose `./package.json` in their `exports`.
+ */
+function resolveBin(packageNames: string[], binName: string, fromDir: string): string | undefined {
+  let dir = resolve(fromDir);
+  while (true) {
+    for (const pkgName of packageNames) {
+      const pkgDir = join(dir, 'node_modules', pkgName);
+      const pkgJsonPath = join(pkgDir, 'package.json');
+      if (!existsSync(pkgJsonPath)) continue;
+      try {
+        const { bin } = JSON.parse(readFileSync(pkgJsonPath, 'utf8')) as {
+          bin?: string | Record<string, string>;
+        };
+        const binPath = typeof bin === 'string' ? bin : bin?.[binName];
+        if (binPath) {
+          const fullPath = join(pkgDir, binPath);
+          if (existsSync(fullPath)) return fullPath;
+        }
+      } catch {
+        // Unreadable package.json - keep looking
+      }
+    }
+    const parent = dirname(dir);
+    if (parent === dir) return undefined;
+    dir = parent;
+  }
+}
+
+/**
+ * Spawns a package CLI directly with the current Node binary when it can be resolved,
+ * falling back to `npx` (e.g. Yarn PnP, where there's no `node_modules`).
+ */
+function spawnBin(
+  packageNames: string[],
+  binName: string,
+  binArgs: string[],
+  options: Parameters<typeof spawn>[2],
+): ChildProcess {
+  const binPath = resolveBin(packageNames, binName, String(options.cwd ?? process.cwd()));
+  if (binPath) {
+    return spawn(process.execPath, [binPath, ...binArgs], options);
+  }
+  return spawn('npx', [binName, ...binArgs], { ...options, shell: true });
+}
 
 /**
  * Creates a clean environment for spawning npm/npx commands.
@@ -349,16 +405,15 @@ function runTests() {
   // In watch mode, use Vitest's watch mode for interactive features
   // In non-watch mode, use 'run' for a single test run
   const vitestMode = args.watch ? 'watch' : 'run';
-  const commandArgs = ['vitest', vitestMode, ...args.vitestArgs].filter(Boolean);
+  const commandArgs = [vitestMode, ...args.vitestArgs].filter(Boolean);
 
   if (verbose) {
-    log(`Command: npx ${commandArgs.join(' ')}`);
+    log(`Command: vitest ${commandArgs.join(' ')}`);
   }
 
-  vitestProcess = spawn('npx', commandArgs, {
+  vitestProcess = spawnBin(['vitest'], 'vitest', commandArgs, {
     cwd,
     stdio: 'inherit',
-    shell: true,
     env: getCleanNpmEnv({
       NODE_ENV: 'test',
       // Expose CLI flags to tests via environment variables
@@ -781,7 +836,7 @@ process.on('SIGTERM', () => cleanup());
   }
 
   // Build Stencil arguments
-  const stencilArgs = ['stencil', 'build'];
+  const stencilArgs = ['build'];
 
   // Add --dev by default, unless --prod is explicitly passed
   if (args.prod) {
@@ -827,9 +882,9 @@ process.on('SIGTERM', () => cleanup());
   // Add any additional stencil args
   stencilArgs.push(...args.stencilArgs);
 
-  stencilProcess = spawn('npx', stencilArgs, {
+  // Stencil v5 ships its CLI in @stencil/cli; v4 ships it in @stencil/core
+  stencilProcess = spawnBin(['@stencil/cli', '@stencil/core'], 'stencil', stencilArgs, {
     cwd,
-    shell: true,
     env: getCleanNpmEnv(),
   });
 
