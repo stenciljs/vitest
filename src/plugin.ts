@@ -12,6 +12,9 @@ const JSX_EMIT: Record<string, number> = {
   'react-native': 3,
 };
 
+// Matches `from '@stencil/core'` / `import '@stencil/core'` (not subpaths like `/internal`)
+const STENCIL_CORE_IMPORT = /(?:from|import)\s*['"]@stencil\/core['"]/;
+
 let cachedJsxOpts: { jsx?: number; jsxImportSource?: string } | undefined;
 
 function readJsxOptsFromTsConfig(cwd: string): { jsx?: number; jsxImportSource?: string } {
@@ -128,7 +131,10 @@ export function stencilVitestPlugin(opts: { css?: boolean } = {}): Plugin {
         code.includes('@Watch') ||
         code.includes('@Listen');
 
-      if (!hasStencilDecorator) {
+      // Undecorated modules (e.g. functional components) still need the compiler when they
+      // import from `@stencil/core`: it rewrites the import to `@stencil/core/internal/client`,
+      // which exports runtime-only symbols like `Fragment` that the public entry does not.
+      if (!hasStencilDecorator && !STENCIL_CORE_IMPORT.test(code)) {
         return null;
       }
 
