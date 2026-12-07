@@ -1,3 +1,13 @@
+## [1.16.3](https://github.com/stenciljs/vitest/compare/v1.16.2...v1.16.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* **plugin:** resolve resolveVar() arguments imported from other modules ([#92](https://github.com/stenciljs/vitest/issues/92)) ([fe880b9](https://github.com/stenciljs/vitest/commit/fe880b9b2d8bb14b803be4da0228f63578a043a2))
+* **plugin:** support and process <Fragment> ([e0ca7b1](https://github.com/stenciljs/vitest/commit/e0ca7b1b2916b86da41274a92f9cc0077332ba76))
+* support v5's updated get-host-ref fn name ([#112](https://github.com/stenciljs/vitest/issues/112)) ([d56d9ea](https://github.com/stenciljs/vitest/commit/d56d9eadf6bd4de10c2843500c083b4fb931b6cb))
+* warn that --no-build is not supported ([#103](https://github.com/stenciljs/vitest/issues/103)) ([a0c17ef](https://github.com/stenciljs/vitest/commit/a0c17efc8c1b6e1a5a596cbd777f7d92ff426b22))
+
 ## [1.16.2](https://github.com/stenciljs/vitest/compare/v1.16.1...v1.16.2) (2026-11-12)
 
 
