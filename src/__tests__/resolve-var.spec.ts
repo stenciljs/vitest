@@ -17,6 +17,8 @@ function write(relPath: string, contents: string): string {
   return absPath;
 }
 
+const toPosix = (p: string) => p.replace(/\\/g, '/');
+
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), 'resolve-var-test-'));
   write(
@@ -216,8 +218,8 @@ describe('inlineImportedResolveVars', () => {
     const file = write('src/cmp.tsx', code);
 
     const { dependencies } = inlineImportedResolveVars(code, file);
-    expect(dependencies).toEqual(expect.arrayContaining([base, barrel]));
-    expect(dependencies).not.toContain(file);
+    expect(dependencies).toEqual(expect.arrayContaining([toPosix(base), toPosix(barrel)]));
+    expect(dependencies).not.toContain(toPosix(file));
     expect(dependencies.some((dep) => dep.includes('/node_modules/'))).toBe(false);
   });
 

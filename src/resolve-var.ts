@@ -22,7 +22,7 @@ interface TextEdit {
   text: string;
 }
 
-export interface InlineResult {
+interface InlineResult {
   code: string;
   /**
    * Project files the resolved values were read from. Inlining drops the last use of the
