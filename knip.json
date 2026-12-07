@@ -1,9 +1,9 @@
 {
   "$schema": "https://unpkg.com/knip@latest/schema.json",
+  "ignoreWorkspaces": ["test/project", "test/env-comments"],
   "workspaces": {
     ".": {
-      "entry": ["src/environments/**/*.ts", "bin/stencil-test.ts", "test/types/**/*.ts", "test/compat/**/*.ts"],
-      "ignore": ["test/project/**", "dist/**", "test/env-comments/**", "test/wizard-playground/**"]
+      "entry": ["src/environments/**/*.ts", "bin/stencil-test.ts", "test/types/**/*.ts", "test/compat/**/*.ts"]
     }
   }
 }

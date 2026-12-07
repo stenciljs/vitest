@@ -1,4 +1,5 @@
 import { vi, type Mock } from 'vitest';
+import { getHostRef } from './host-ref.js';
 
 /**
  * Base configuration for what to spy on in a component
@@ -222,7 +223,7 @@ function applySpies(target: any, config: SpyConfig): ComponentSpies {
 
   // Spy on props - need to intercept $instanceValues$ since Stencil stores props there
   if (config.props) {
-    const hostRef = target.__stencil__getHostRef?.();
+    const hostRef = getHostRef(target);
     const instanceValues = hostRef?.$instanceValues$;
 
     if (instanceValues) {
@@ -297,7 +298,7 @@ if (typeof customElements !== 'undefined' && origDefine) {
         if (!configToUse) return; // No config applies to this tag
 
         // After super(), registerHost has run and we have access to hostRef
-        const hostRef = (this as any).__stencil__getHostRef?.();
+        const hostRef = getHostRef(this);
 
         if (hostRef && hostRef.$fetchedCbList$) {
           // Lazy-load path: Use $fetchedCbList$ to apply spies after constructor but before render

@@ -1,6 +1,7 @@
 import { render as stencilRender } from '@stencil/core';
 import type { RenderResult, EventSpy } from '../types.js';
 import { setRenderSpyConfig, getComponentSpies, type SpyConfig } from './spy-helper.js';
+import { getHostRef } from './host-ref.js';
 
 interface RenderOptions {
   /**
@@ -370,10 +371,7 @@ export async function render<T extends HTMLElement = HTMLElement, I = any>(
     return spy;
   };
 
-  let instance = element;
-  if ((element as any).__stencil__getHostRef) {
-    instance = (element as any).__stencil__getHostRef()?.$lazyInstance$ || element;
-  }
+  const instance = getHostRef(element)?.$lazyInstance$ || element;
 
   // Get spies if spyOn option was used
   const spies = options.spyOn ? getComponentSpies(element) : undefined;
