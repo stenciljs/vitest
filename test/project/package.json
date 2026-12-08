@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@stencil/core": "^4.45.5",
-    "css-reset-and-normalize": "^2.3.6"
+    "css-reset-and-normalize": "^3.1.0"
   },
   "devDependencies": {
     "@stencil/vitest": "workspace:*",
