@@ -39,6 +39,10 @@
       "types": "./dist/setup/jsdom-setup.d.ts",
       "import": "./dist/setup/jsdom-setup.js"
     },
+    "./build-flags-setup": {
+      "types": "./dist/setup/build-flags-setup.d.ts",
+      "import": "./dist/setup/build-flags-setup.js"
+    },
     "./happy-dom-setup": {
       "types": "./dist/setup/happy-dom-setup.d.ts",
       "import": "./dist/setup/happy-dom-setup.js"

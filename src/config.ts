@@ -8,6 +8,7 @@ import {
   getStencilOutputDirs,
   getStencilResolveAliases,
   getStencilHydratedFlag,
+  getStencilBuildFlags,
 } from './setup/config-loader.js';
 import type { Config as StencilConfig } from '@stencil/core';
 
@@ -176,6 +177,7 @@ function applyStencilDefaults(config: ViteUserConfig, stencilConfig?: StencilCon
     __STENCIL_SERVE__: JSON.stringify(process.env.STENCIL_SERVE === 'true'),
     __STENCIL_PORT__: JSON.stringify(process.env.STENCIL_PORT || ''),
     __STENCIL_HYDRATED_FLAG__: JSON.stringify(getStencilHydratedFlag(stencilConfig)),
+    __STENCIL_BUILD_FLAGS__: JSON.stringify(getStencilBuildFlags(stencilConfig)),
   };
 
   if (!result.define) {
@@ -384,6 +386,8 @@ function enhanceTestConfig(testConfig: any, stencilConfig?: StencilConfig): any 
     ];
   }
 
+  enhanced.setupFiles = withBuildFlagsSetup(enhanced.setupFiles, stencilConfig);
+
   // Add coverage config based on Stencil srcDir if not present
   if (!enhanced.coverage) {
     const srcDir = getStencilSrcDir(stencilConfig);
@@ -416,6 +420,7 @@ function enhanceProject(project: any, stencilConfig?: StencilConfig): any {
     __STENCIL_SERVE__: JSON.stringify(process.env.STENCIL_SERVE === 'true'),
     __STENCIL_PORT__: JSON.stringify(process.env.STENCIL_PORT || ''),
     __STENCIL_HYDRATED_FLAG__: JSON.stringify(getStencilHydratedFlag(stencilConfig)),
+    __STENCIL_BUILD_FLAGS__: JSON.stringify(getStencilBuildFlags(stencilConfig)),
   };
 
   if (!enhanced.define) {
@@ -473,6 +478,8 @@ function enhanceProject(project: any, stencilConfig?: StencilConfig): any {
       }
     }
 
+    enhanced.test.setupFiles = withBuildFlagsSetup(enhanced.test.setupFiles, stencilConfig);
+
     // Note: The 'stencil' custom environment handles its own setup internally
     // and doesn't need auto-injection
 
@@ -480,4 +487,17 @@ function enhanceProject(project: any, stencilConfig?: StencilConfig): any {
   }
 
   return enhanced;
+}
+
+const BUILD_FLAGS_SETUP = '@stencil/vitest/build-flags-setup';
+
+/**
+ * Prepend the setup file that applies Stencil config-derived BUILD flags (e.g.
+ * `compat.lightDomPatches`), but only when the Stencil config sets any.
+ */
+function withBuildFlagsSetup(setupFiles: unknown, stencilConfig?: StencilConfig): unknown {
+  if (!getStencilBuildFlags(stencilConfig)) return setupFiles;
+  const files = setupFiles === undefined ? [] : Array.isArray(setupFiles) ? setupFiles : [setupFiles];
+  if (files.includes(BUILD_FLAGS_SETUP)) return files;
+  return [BUILD_FLAGS_SETUP, ...files];
 }

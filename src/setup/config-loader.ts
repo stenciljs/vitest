@@ -104,6 +104,47 @@ export function getStencilHydratedFlag(config?: StencilConfig): HydratedFlag | n
   };
 }
 
+type LightDomPatches =
+  boolean | { childNodes?: boolean; cloneNode?: boolean; domMutations?: boolean; textContent?: boolean };
+
+function getLightDomPatches(config?: StencilConfig): LightDomPatches | undefined {
+  // `compat` only exists on Stencil v5+ configs
+  const compat: unknown = (config as { compat?: unknown } | undefined)?.compat;
+  if (typeof compat !== 'object' || compat === null || !('lightDomPatches' in compat)) return undefined;
+  const ldp = compat.lightDomPatches;
+  if (typeof ldp === 'boolean') return ldp;
+  if (typeof ldp === 'object' && ldp !== null) return ldp;
+  return undefined;
+}
+
+/**
+ * Get the runtime BUILD flags derived from the Stencil config's `compat` options.
+ * Mirrors `updateBuildConditionals()` in the Stencil compiler (`src/compiler/app-core/app-data.ts`),
+ * which is not exported publicly. Returns null when the config does not set any of them,
+ * so the runtime defaults are left untouched.
+ */
+export function getStencilBuildFlags(config?: StencilConfig): Record<string, boolean> | null {
+  const ldp = getLightDomPatches(config);
+  if (ldp === undefined) return null;
+  if (ldp === false) {
+    return {
+      lightDomPatches: false,
+      slotChildNodes: false,
+      slotCloneNode: false,
+      slotDomMutations: false,
+      slotTextContent: false,
+    };
+  }
+  const opts = ldp === true ? {} : ldp;
+  return {
+    lightDomPatches: ldp === true,
+    slotChildNodes: ldp === true || !!opts.childNodes,
+    slotCloneNode: !!opts.cloneNode,
+    slotDomMutations: ldp === true || !!opts.domMutations,
+    slotTextContent: ldp === true || !!opts.textContent,
+  };
+}
+
 /**
  * Create resolve aliases from Stencil config
  */
