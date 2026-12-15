@@ -79,7 +79,7 @@
   "scripts": {
     "build": "tsc && tsc -p tsconfig.bin.json && cp src/globals.d.ts dist/globals.d.ts",
     "dev": "tsc --watch",
-    "test:e2e": "pnpm --filter test-project --filter test-env-comments test",
+    "test:e2e": "pnpm --filter test-project --filter test-env-comments --filter test-build-flags test",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
     "test:engines": "pnpm installed-check --no-workspaces --ignore-dev",

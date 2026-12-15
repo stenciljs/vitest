@@ -1,0 +1,28 @@
+{
+  "name": "test-build-flags",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Test fixture for @stencil/vitest: stencil.config compat options applied to the test runtime",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@stencil/core": "5.0.0-rc.23"
+  },
+  "devDependencies": {
+    "@stencil/vitest": "workspace:*",
+    "@vitest/browser": "^5.1.2",
+    "@vitest/browser-playwright": "^5.1.2",
+    "happy-dom": "^20.14.6",
+    "jsdom": "^27.4.0",
+    "playwright": "^1.57.0",
+    "vitest": "^5.1.2",
+    "vitest-environment-stencil": "workspace:*"
+  },
+  "dependenciesMeta": {
+    "@stencil/vitest": {
+      "injected": true
+    }
+  }
+}
