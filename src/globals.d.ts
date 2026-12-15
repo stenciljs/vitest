@@ -31,3 +31,5 @@ interface StencilHydratedFlag {
 }
 
 declare const __STENCIL_HYDRATED_FLAG__: StencilHydratedFlag | null;
+
+declare const __STENCIL_BUILD_FLAGS__: Record<string, boolean> | null;

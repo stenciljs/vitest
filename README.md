@@ -31,6 +31,7 @@ First-class testing utilities for Stencil components, powered by Vitest.
   - [Flags](#flags)
   - [Global Variables](#global-variables)
 - [Limitations / Gotchas](#limitations--gotchas)
+  - [`compat` options from `stencil.config`](#compat-options-from-stencilconfig)
 - [License](#license)
 - [Contributing](#contributing)
 
@@ -772,6 +773,12 @@ Add to your `tsconfig.json` for type definitions:
 ```
 
 ## Limitations / Gotchas
+
+### `compat` options from `stencil.config`
+
+`defineVitestConfig` applies the runtime-affecting `compat` options from your Stencil config (currently `compat.lightDomPatches`) to the test runtime. When one is set, it auto-injects a setup file (first in `setupFiles`) that sets the matching `BUILD` flags, mirroring what `stencil build` does.
+
+This only affects components running against the unbundled Stencil runtime, e.g. components compiled from source by the [Stencil Vitest Plugin](#stencil-vitest-plugin). Prebuilt output (the `dist` lazy loader, `dist-custom-elements`, the hydrate script) has its `BUILD` flags compiled in at build time, so it already reflects your config.
 
 ### `vi.mock()` doesn't work?
 
