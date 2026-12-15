@@ -18,6 +18,8 @@ export default defineVitestConfig({
       })),
       {
         plugins: [stencilVitestPlugin()],
+        // Pre-bundle up front so a cold cache does not trigger a mid-run reload.
+        optimizeDeps: { include: ['@stencil/core/runtime/client/standalone', '@stencil/core/app-data'] },
         test: {
           name: 'browser',
           include: ['src/**/*.spec.tsx'],

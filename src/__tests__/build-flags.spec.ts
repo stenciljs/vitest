@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Config as StencilConfig } from '@stencil/core';
-import { defineVitestConfig } from '../config.js';
+import { defineVitestConfig, getBuildFlagsSetup } from '../config.js';
 import { getStencilBuildFlags } from '../setup/config-loader.js';
 
 const withCompat = (lightDomPatches: unknown) => ({ compat: { lightDomPatches } }) as unknown as StencilConfig;
@@ -44,7 +44,12 @@ describe('getStencilBuildFlags', () => {
 });
 
 describe('defineVitestConfig build flags', () => {
-  const SETUP = '@stencil/vitest/build-flags-setup';
+  const SETUP = getBuildFlagsSetup();
+
+  it('picks the setup file matching the installed Stencil major', () => {
+    expect(getBuildFlagsSetup('4.45.6')).toBe('@stencil/vitest/build-flags-setup-v4');
+    expect(getBuildFlagsSetup('5.0.0-rc.23')).toBe('@stencil/vitest/build-flags-setup');
+  });
 
   it('does not inject the setup file when compat is not set', async () => {
     const config: any = await defineVitestConfig({ stencilConfig: {}, test: { setupFiles: ['./a.ts'] } });

@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getPackageInfoSync } from 'local-pkg';
 import { defineConfig, type ViteUserConfig } from 'vitest/config';
 import {
   loadStencilConfig,
@@ -489,7 +490,18 @@ function enhanceProject(project: any, stencilConfig?: StencilConfig): any {
   return enhanced;
 }
 
-const BUILD_FLAGS_SETUP = '@stencil/vitest/build-flags-setup';
+/**
+ * The setup file importing `BUILD` from the installed Stencil major's entry point. The import is
+ * static so Vite's dependency optimizer (browser mode) sees it, so the version is picked here.
+ */
+export function getBuildFlagsSetup(stencilVersion = getStencilCoreVersion()): string {
+  const major = Number.parseInt(stencilVersion ?? '', 10);
+  return major < 5 ? '@stencil/vitest/build-flags-setup-v4' : '@stencil/vitest/build-flags-setup';
+}
+
+function getStencilCoreVersion(): string | undefined {
+  return getPackageInfoSync('@stencil/core', { paths: [process.cwd()] })?.version;
+}
 
 /**
  * Prepend the setup file that applies Stencil config-derived BUILD flags (e.g.
@@ -498,6 +510,7 @@ const BUILD_FLAGS_SETUP = '@stencil/vitest/build-flags-setup';
 function withBuildFlagsSetup(setupFiles: unknown, stencilConfig?: StencilConfig): unknown {
   if (!getStencilBuildFlags(stencilConfig)) return setupFiles;
   const files = setupFiles === undefined ? [] : Array.isArray(setupFiles) ? setupFiles : [setupFiles];
-  if (files.includes(BUILD_FLAGS_SETUP)) return files;
-  return [BUILD_FLAGS_SETUP, ...files];
+  const setup = getBuildFlagsSetup();
+  if (files.includes(setup)) return files;
+  return [setup, ...files];
 }
