@@ -21,6 +21,10 @@
     "test/env-comments/vitest.config.ts",
     "test/env-comments/vitest-setup.ts",
 
+    "test/build-flags/src/**/*",
+    "test/build-flags/stencil.config.ts",
+    "test/build-flags/vitest.config.ts",
+
     "test/types/**/*.ts",
     "test/compat/**/*.ts",
 
