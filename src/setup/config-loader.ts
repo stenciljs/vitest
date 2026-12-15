@@ -122,6 +122,11 @@ function getLightDomPatches(config?: StencilConfig): LightDomPatches | undefined
  * Mirrors `updateBuildConditionals()` in the Stencil compiler (`src/compiler/app-core/app-data.ts`),
  * which is not exported publicly. Returns null when the config does not set any of them,
  * so the runtime defaults are left untouched.
+ *
+ * The compiler also forces every flag off unless `BUILD.slotRelocation` is set (i.e. some non-shadow
+ * component renders a `<slot>`). That gate is intentionally omitted: it only exists to tree-shake
+ * the patches out of shadow-only bundles, and when no component relocates slots the runtime never
+ * reaches the code these flags guard, so leaving them on changes nothing at test time.
  */
 export function getStencilBuildFlags(config?: StencilConfig): Record<string, boolean> | null {
   const ldp = getLightDomPatches(config);
