@@ -13,6 +13,6 @@ jobs:
     if: github.event.label.name == 'needs reproduction'
     steps:
       - uses: actions/checkout@v7
-      - uses: Hebilicious/reproduire@v0.0.9
+      - uses: Hebilicious/reproduire@v0.1.0
         with:
           label: needs reproduction
